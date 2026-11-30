@@ -1,26 +1,18 @@
-This is an automatic translation and may be incorrect in some places. See the source README and examples for authoritative information.
+# Settings-discover fork
 
-# Settings-discover
-Application for finding devices with a library[Settings](https://github.com/GyverLibs/Settings)
-- [Download .apk]https://github.com/GyverLibs/Settings-discover/releases/latest/download/Settings.apk
-) latest version
-- [Download .html](https://github.com/GyverLibs/Settings-discover/releases/latest/download/index.html)latest
+An application for finding devices that use the [Settings](https://github.com/GyverLibs/Settings) library.
 
-To search for a smartphone / PC must be in the same local network with the device. The application must indicate the correct subnet mask (configured in the router). If the router did not change - then it is there standard *255.255.255.0*, as in the application by default.
+- [Download fork APK](https://github.com/RetQwerty/Settings-discover/releases/latest/download/Settings.apk)
+- [Download original APK](https://github.com/GyverLibs/Settings-discover/releases/latest/download/Settings.apk)
 
-> The library version v1.0 is required. 13 +
+The smartphone or PC must be on the same local network as the device.
 
-## How to collect
-- Install[VS Code](https://code.visualstudio.com/download)
-- Install[Node JS](https://nodejs.org/en/download/prebuilt-installer)
-- Open a folder in VS Code
-- Console **Ctrl + `**
-- `npm install`Wait for the dependency setup
-- `npm run build`Or run the script *build.bat*
-- The project will assemble in the dist folder
+## Fork changes
 
-## Development and debugging
-`npm run dev`or the script *dev.bat* will start the dev server and open the browser, will update the site when changes in the code. To close,`Ctrl+C`in the console, then`y`
+- Added a working dark theme.
+- Added a checkbox on the device that opens immediately after launch.
+- Press **Back** to return to the main window.
 
-## Android
-The application is sobar in the Kodular constructor, just opens the collected index.html in WebView
+## Android APK
+
+The APK is built automatically by the [Build Android APK](https://github.com/RetQwerty/Settings-discover/actions/workflows/build-apk.yml). Download `Settings.apk` from the link above.
