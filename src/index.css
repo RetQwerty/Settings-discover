@@ -128,13 +128,45 @@ body {
     font-size: 12px;
 }
 
+.device .right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.device .auto-open {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px;
+    cursor: pointer;
+}
+
+.device .auto-open input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
 .device.inactive {
     cursor: default;
     background: var(--back);
     color: var(--font_tint);
 }
 
-.device.inactive>.arrow {
+.device.inactive .arrow {
+    display: none;
+}
+
+.device-frame {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: var(--back);
+    z-index: 9999;
     display: none;
 }
 
