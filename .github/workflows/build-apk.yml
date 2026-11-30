@@ -1,0 +1,63 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build single HTML
+        run: |
+          npm install
+          npx webpack --config ./webpack.single.config.js
+
+      - name: Prepare Android assets and icon
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp dist/single/index.html android/app/src/main/assets/index.html
+          mkdir -p android/app/src/main/res/drawable
+          if [ -f src/asset/icon.png ]; then
+            cp src/asset/icon.png android/app/src/main/res/drawable/ic_launcher.png
+          elif [ -f src/assets/icon.png ]; then
+            cp src/assets/icon.png android/app/src/main/res/drawable/ic_launcher.png
+          else
+            cat << 'EOF' > android/app/src/main/res/drawable/ic_launcher.xml
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="48dp" android:height="48dp"
+              android:viewportWidth="48" android:viewportHeight="48">
+              <path android:fillColor="#37A93C" android:pathData="M24,4a20,20 0 1,0 0,40a20,20 0 1,0 0,-40z"/>
+          </vector>
+          EOF
+          fi
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Build Debug APK
+        working-directory: android
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Settings-discover-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
