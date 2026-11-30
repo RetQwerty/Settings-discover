@@ -7,7 +7,7 @@ export default class Device {
     ip = null;
     mac = '';
 
-    constructor(parent, mac, name, ip) {
+    constructor(parent, mac, name, ip, autoOpen = false) {
         Component.make('div', {
             context: this,
             var: 'root',
@@ -31,16 +31,49 @@ export default class Device {
                 },
                 {
                     tag: 'div',
-                    class: 'icon arrow',
+                    class: 'right',
+                    children: [
+                        {
+                            tag: 'label',
+                            class: 'auto-open',
+                            events: {
+                                click: (e) => e.stopPropagation(),
+                                contextmenu: (e) => e.stopPropagation(),
+                            },
+                            children: [
+                                {
+                                    tag: 'input',
+                                    var: 'autoCheck',
+                                    type: 'checkbox',
+                                    events: {
+                                        change: () => {
+                                            this.$root.dispatchEvent(new CustomEvent("auto-open-change", {
+                                                detail: { mac: this.mac, checked: this.$autoCheck.checked },
+                                                bubbles: true,
+                                            }));
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            tag: 'div',
+                            class: 'icon arrow',
+                        },
+                    ]
                 },
             ],
             events: {
                 click: () => {
-                    if (this.ip && !this.$root.classList.contains('inactive')) window.open(`http://${this.ip}/`);
-                    console.log('click');
+                    if (this.ip && !this.$root.classList.contains('inactive')) {
+                        this.$root.dispatchEvent(new CustomEvent("open-device", {
+                            detail: { ip: this.ip, mac: this.mac },
+                            bubbles: true,
+                        }));
+                    }
                 },
                 contextmenu: (e) => {
-                    if (confirm(lang.remove + ' ' + name + '?')) {
+                    if (confirm(lang.remove + ' ' + this.$name.textContent + '?')) {
                         this.$root.dispatchEvent(new CustomEvent("remove", {
                             detail: { mac: this.mac },
                             bubbles: true,
@@ -54,7 +87,12 @@ export default class Device {
         });
 
         this.mac = mac;
+        this.$autoCheck.checked = autoOpen;
         this.update(name, ip);
+    }
+
+    setAutoOpen(state) {
+        this.$autoCheck.checked = !!state;
     }
 
     update(name, ip) {
