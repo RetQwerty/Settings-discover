@@ -1,7 +1,18 @@
-# fork Settings-discover
-Приложение для поиска устройств с библиотекой [Settings](https://github.com/GyverLibs/Settings)
-- [Скачать .apk](https://github.com/GyverLibs/Settings-discover/releases/latest/download/Settings.apk
-Для поиска смартфон/ПК должны быть в одной локальной сети с устройством. В приложении должна быть указана корректная маска подсети (настраивается в роутере). Если в роутере она не менялась - то она там стандартная *255.255.255.0*, как и в приложении по умолчанию.
-Fork:
-Добавлена рабочая темная тема
-Добавлен чекбокс на устройстве (открывается сразу после запуска). Главное меню - назад
+# Settings-discover fork
+
+Приложение для поиска устройств с библиотекой [Settings](https://github.com/GyverLibs/Settings).
+
+- [Скачать APK fork](https://github.com/RetQwerty/Settings-discover/releases/latest/download/Settings.apk)
+- [Оригинальный APK](https://github.com/GyverLibs/Settings-discover/releases/latest/download/Settings.apk)
+
+Для поиска смартфон или ПК должны находиться в той же локальной сети, что и устройство.
+
+## Изменения в fork
+
+- Добавлена рабочая тёмная тема.
+- Добавлен чекбокс на устройстве, который открывается сразу после запуска.
+- Возврат в главное окно — кнопкой «Назад».
+
+## Android APK
+
+APK собирается автоматически workflow [Build Android APK](https://github.com/RetQwerty/Settings-discover/actions/workflows/build-apk.yml). Готовый файл `Settings.apk` можно скачать по ссылке выше.
