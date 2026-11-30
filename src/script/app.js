@@ -8,6 +8,8 @@ export default class App {
     devices = {};
     devices_obj = {};
     searching = false;
+    autoOpenMac = localStorage.getItem('autoOpenMac') || '';
+    autoOpenUsed = false;
 
     constructor() {
         Component.make('div', {
@@ -89,20 +91,75 @@ export default class App {
             ]
         });
 
-        // auto scheme
-        document.body.classList = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-            document.body.classList = event.matches ? 'dark' : 'light';
+        this.$frame = document.createElement('iframe');
+        this.$frame.className = 'device-frame';
+        document.body.appendChild(this.$frame);
+
+        window.closeDeviceFrame = () => {
+            if (this.$frame.style.display === 'block') {
+                this.$frame.style.display = 'none';
+                this.$frame.src = 'about:blank';
+                return true;
+            }
+            return false;
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') window.closeDeviceFrame();
         });
 
-        // remove
+        // Тема от системы (или напрямую от Android)
+        const params = new URLSearchParams(window.location.search);
+        const applyTheme = (isDark) => {
+            document.body.classList = isDark ? 'dark' : 'light';
+        };
+        window.setSystemTheme = applyTheme;
+
+        const themeParam = params.get('theme');
+        if (themeParam === 'dark' || themeParam === 'light') {
+            applyTheme(themeParam === 'dark');
+        } else {
+            applyTheme(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        }
+
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+                applyTheme(event.matches);
+            });
+        }
+
+        // Открытие устройства во встроенном окне
+        this.$root.addEventListener('open-device', (e) => {
+            this.openDevice(e.detail.ip);
+        });
+
+        // Переключение галочки "Открывать сразу"
+        this.$root.addEventListener('auto-open-change', (e) => {
+            const { mac, checked } = e.detail;
+            if (checked) {
+                this.autoOpenMac = mac;
+                localStorage.setItem('autoOpenMac', mac);
+            } else if (this.autoOpenMac === mac) {
+                this.autoOpenMac = '';
+                localStorage.removeItem('autoOpenMac');
+            }
+            for (const [devMac, obj] of Object.entries(this.devices_obj)) {
+                obj.setAutoOpen(devMac === this.autoOpenMac);
+            }
+        });
+
+        // Удаление устройства
         this.$root.addEventListener('remove', (e) => {
             delete this.devices[e.detail.mac];
             delete this.devices_obj[e.detail.mac];
             localStorage.setItem('devices', JSON.stringify(this.devices));
+            if (e.detail.mac === this.autoOpenMac) {
+                this.autoOpenMac = '';
+                localStorage.removeItem('autoOpenMac');
+            }
         });
 
-        // lang
+        // Язык
         switch (navigator.language || navigator.userLanguage) {
             case 'ru-RU':
             case 'ru':
@@ -110,12 +167,16 @@ export default class App {
                 break;
         }
 
-        // load
-        this.load();
+        this.load(params.get('ip'));
     }
 
-    async load() {
-        // first
+    openDevice(ip) {
+        if (!ip) return;
+        this.$frame.src = `http://${ip}/`;
+        this.$frame.style.display = 'block';
+    }
+
+    async load(androidIp) {
         setTimeout(() => {
             if (!localStorage.hasOwnProperty('first')) {
                 localStorage.setItem('first', 'true');
@@ -123,7 +184,6 @@ export default class App {
             }
         }, 100);
 
-        // cidr
         this.$subnet.innerHTML = getMaskList().map((mask, i) => `<option value="${i}">${mask}</option>`).join('');
         if (localStorage.hasOwnProperty('cidr')) {
             this.$subnet.value = localStorage.getItem('cidr');
@@ -131,22 +191,28 @@ export default class App {
             this.$subnet.value = '24';
         }
 
-        // ip
         if (localStorage.hasOwnProperty('ip')) {
             this.localIP = localStorage.getItem('ip');
+        } else if (androidIp) {
+            this.localIP = androidIp;
         } else {
             this.localIP = await getLocalIP();
         }
-        
+
         this.$ip_label.innerText = this.localIP ? this.localIP : "IP error";
 
-        // known
         let ips = [];
         if (localStorage.hasOwnProperty('devices')) {
             this.devices = JSON.parse(localStorage.getItem('devices'));
         }
         for (const [mac, device] of Object.entries(this.devices)) {
-            this.devices_obj[mac] = new Device(this.$devices, mac, device.name, device.ip);
+            this.devices_obj[mac] = new Device(
+                this.$devices,
+                mac,
+                device.name,
+                device.ip,
+                mac === this.autoOpenMac
+            );
             ips.push(device.ip);
         }
         discover(ips, (dev) => this.addDevice(dev));
@@ -169,11 +235,22 @@ export default class App {
                 return;
             }
             this.devices[dev.mac] = { name: dev.name, ip: dev.ip };
-            this.devices_obj[dev.mac] = new Device(this.$devices, dev.mac, dev.name, dev.ip);
+            this.devices_obj[dev.mac] = new Device(
+                this.$devices,
+                dev.mac,
+                dev.name,
+                dev.ip,
+                dev.mac === this.autoOpenMac
+            );
             this.devices_obj[dev.mac].$root.classList = 'device';
             changed = true;
         }
         if (changed) localStorage.setItem('devices', JSON.stringify(this.devices));
+
+        if (!this.autoOpenUsed && this.autoOpenMac && dev.mac === this.autoOpenMac) {
+            this.autoOpenUsed = true;
+            this.openDevice(dev.ip);
+        }
     }
 
     search() {
